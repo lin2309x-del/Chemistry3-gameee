@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي مختبر كيمياء ٣</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        lab: {
+                            dark: '#061121', navy: '#0b1d36', card: '#112747',
+                            teal: '#00d2d3', cyan: '#0abde3', neon: '#10ac84',
+                            danger: '#ff5252', gold: '#feca57'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #061121;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .neon-border {
+            box-shadow: 0 0 15px rgba(0, 210, 211, 0.15);
+            border: 1px solid rgba(0, 210, 211, 0.3);
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, #00d2d3 0%, #0abde3 100%);
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: rgba(0, 210, 211, 0.15);
+            border-color: #00d2d3;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4">
+    <header class="w-full max-w-3xl mx-auto flex justify-between items-center py-2">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">🧪</span>
+            <div>
+                <h1 class="font-extrabold text-base text-white">مختبر كيمياء ٣</h1>
+                <p class="text-xs text-lab-teal">الصف الثالث الثانوي</p>
+            </div>
+        </div>
+        <button id="sound-toggle" class="bg-lab-card neon-border px-3 py-1.5 rounded-xl text-xs font-bold">
+            <span id="sound-icon">🔊</span> الصوت
+        </button>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center w-full max-w-3xl mx-auto my-4">
+        <section id="start-screen" class="w-full bg-lab-navy rounded-3xl p-6 sm:p-8 neon-border text-center">
+            <div class="text-5xl mb-3">⚗️</div>
+            <h2 class="text-3xl font-black text-lab-teal mb-2">تحدي مختبر كيمياء ٣</h2>
+            <div class="inline-block bg-lab-dark border border-lab-teal/40 px-4 py-1.5 rounded-full text-sm font-bold mb-3">
+                ✨ عمل الطالبة: ليان أحمد الزهراني — الصف: ثالث ٣
+            </div>
+            <p class="text-slate-300 text-sm mb-6">اختبري معلوماتك في الاتزان، الأحماض والقواعد، والأكسدة والاختزال.</p>
+
+            <input type="text" id="player-name" placeholder="اسم الطالبة (اختياري)" maxlength="30"
+                class="w-full max-w-md mx-auto block bg-lab-dark border border-slate-600 rounded-xl px-4 py-3 text-white mb-6 outline-none">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 text-right">
+                <button type="button" data-mode="all" class="mode-card p-3.5 rounded-2xl border-2 border-lab-teal bg-lab-teal/15 font-bold">🏆 تحدي شامل (12 سؤالاً)</button>
+                <button type="button" data-mode="kinetics" class="mode-card p-3.5 rounded-2xl border-2 border-slate-700 bg-lab-dark/50 font-bold">⚖️ السرعة والاتزان</button>
+                <button type="button" data-mode="acids" class="mode-card p-3.5 rounded-2xl border-2 border-slate-700 bg-lab-dark/50 font-bold">🧪 الأحماض والقواعد</button>
+                <button type="button" data-mode="redox" class="mode-card p-3.5 rounded-2xl border-2 border-slate-700 bg-lab-dark/50 font-bold">⚡ الأكسدة والكيمياء الكهربائية</button>
+            </div>
+
+            <button id="start-btn" class="neon-btn px-10 py-3 rounded-2xl font-black text-lab-dark text-lg">ابدأ التحدي 🚀</button>
+        </section>
+
+        <section id="game-screen" class="hidden w-full bg-lab-navy rounded-3xl p-6 neon-border">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700 text-sm font-bold">
+                <span id="question-counter" class="text-lab-teal">السؤال 1 / 12</span>
+                <div class="flex items-center gap-3">
+                    <span>💎 <span id="score-display">0</span></span>
+                    <span id="hearts-display">❤️❤️❤️</span>
+                    <span>⏱️ <span id="timer-text" class="text-lab-teal">20</span>ث</span>
+                </div>
+            </div>
+            <p id="category-label" class="text-xs text-lab-cyan font-bold mb-2"></p>
+            <h3 id="question-text" class="text-lg sm:text-xl font-bold mb-4"></h3>
+            <div id="options-container" class="space-y-3 mb-4"></div>
+            <div id="explanation-box" class="hidden rounded-2xl p-4 mb-4 border text-sm"></div>
+            <div class="flex justify-end">
+                <button id="next-btn" class="hidden neon-btn px-6 py-2.5 rounded-xl font-bold text-lab-dark">السؤال التالي ⬅️</button>
+            </div>
+        </section>
+
+        <section id="result-screen" class="hidden w-full bg-lab-navy rounded-3xl p-6 sm:p-8 neon-border text-center">
+            <div id="result-emoji" class="text-6xl mb-2">🏆</div>
+            <h2 id="result-title" class="text-2xl font-black text-lab-teal mb-1"></h2>
+            <p id="result-student-name" class="text-sm text-slate-300 mb-5"></p>
+            <div class="grid grid-cols-3 gap-3 mb-5">
+                <div class="bg-lab-dark p-3 rounded-2xl"><p class="text-xs text-slate-400">النقاط</p><p id="final-score" class="text-2xl font-black text-lab-gold">0</p></div>
+                <div class="bg-lab-dark p-3 rounded-2xl"><p class="text-xs text-slate-400">النسبة</p><p id="final-percent" class="text-2xl font-black text-lab-teal">0%</p></div>
+                <div class="bg-lab-dark p-3 rounded-2xl"><p class="text-xs text-slate-400">الصحيحة</p><p id="final-correct" class="text-2xl font-black text-lab-neon">0/0</p></div>
+            </div>
+            <p id="result-message" class="text-sm text-slate-300 mb-4"></p>
+            <p class="text-xs font-bold text-lab-teal mb-6">عمل الطالبة: ليان أحمد الزهراني — الصف: ثالث ٣</p>
+            <div class="flex justify-center gap-3">
+                <button id="restart-btn" class="neon-btn px-6 py-2.5 rounded-xl font-black text-lab-dark">🔄 إعادة اللعب</button>
+                <button id="review-btn" class="bg-lab-card border border-slate-600 px-6 py-2.5 rounded-xl font-bold">📋 مراجعة الإجابات</button>
+            </div>
+        </section>
+
+        <section id="review-screen" class="hidden w-full bg-lab-navy rounded-3xl p-6 neon-border">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-700">
+                <h2 class="font-black text-lab-teal">📋 مراجعة الإجابات</h2>
+                <button id="back-to-result-btn" class="bg-lab-dark px-4 py-1.5 rounded-xl text-xs font-bold">عودة ⬅️</button>
+            </div>
+            <div id="review-list" class="space-y-3 max-h-[60vh] overflow-y-auto"></div>
+        </section>
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 py-2">
+        عمل الطالبة: ليان أحمد الزهراني — الصف: ثالث ٣
+    </footer>
+
+    <script>
+        const ALL_QUESTIONS = [
+            { category: 'kinetics', categoryName: '⚖️ السرعة والاتزان', question: 'كيف يؤثر المحفّز في سرعة التفاعل؟', options: ['يرفع الحرارة', 'يقلل طاقة التنشيط', 'يزيد النواتج', 'يُستهلك بالكامل'], correct: 1, explanation: 'المحفّز يقلل طاقة التنشيط دون أن يُستهلك.' },
+            { category: 'kinetics', categoryName: '⚖️ السرعة والاتزان', question: 'عند زيادة تركيز متفاعل في نظام متزن ينزاح الاتزان نحو:', options: ['اليسار', 'اليمين (النواتج)', 'يتوقف', 'تتغير Keq'], correct: 1, explanation: 'حسب لوتشاتلييه ينزاح الاتزان لاستهلاك الزيادة.' },
+            { category: 'kinetics', categoryName: '⚖️ السرعة والاتزان', question: 'أيّ الحالات تُحذف من تعبير Keq؟', options: ['الغازات', 'الصلبة والسوائل النقية', 'المحاليل', 'الكل'], correct: 1, explanation: 'تركيز المواد الصلبة والسوائل النقية ثابت.' },
+            { category: 'kinetics', categoryName: '⚖️ السرعة والاتزان', question: 'العامل الوحيد الذي يغيّر قيمة Keq هو:', options: ['الضغط', 'المحفّز', 'درجة الحرارة', 'التركيز'], correct: 2, explanation: 'قيمة Keq تتغير بتغير درجة الحرارة فقط.' },
+            { category: 'acids', categoryName: '🧪 الأحماض والقواعد', question: 'حمض برونستد-لوري هو مادة:', options: ['تستقبل إلكترونات', 'مانحة لـ H⁺', 'تنتج OH⁻', 'مستقبلة لـ H⁺'], correct: 1, explanation: 'الحمض يمنح أيون الهيدروجين H⁺.' },
+            { category: 'acids', categoryName: '🧪 الأحماض والقواعد', question: 'إذا كان pH = 4 فإن pOH يساوي:', options: ['4', '7', '10', '14'], correct: 2, explanation: 'pH + pOH = 14 إذن pOH = 10.' },
+            { category: 'acids', categoryName: '🧪 الأحماض والقواعد', question: 'القاعدة المرافقة لـ HCl هي:', options: ['H₃O⁺', 'Cl⁻', 'OH⁻', 'HCl₂⁻'], correct: 1, explanation: 'بعد منح H⁺ يتبقى Cl⁻.' },
+            { category: 'acids', categoryName: '🧪 الأحماض والقواعد', question: 'نقطة تساوي مكافئات الحمض والقاعدة تسمى:', options: ['الغليان', 'التكافؤ', 'الندى', 'التأين'], correct: 1, explanation: 'نقطة التكافؤ هي نقطة التعادل في المعايرة.' },
+            { category: 'redox', categoryName: '⚡ الأكسدة والكيمياء الكهربائية', question: 'الأكسدة تعني:', options: ['اكتساب إلكترونات', 'فقدان إلكترونات وزيادة عدد الأكسدة', 'اكتساب H⁺', 'لا تتغير'], correct: 1, explanation: 'الأكسدة فقدان إلكترونات وزيادة عدد التأكسد.' },
+            { category: 'redox', categoryName: '⚡ الأكسدة والكيمياء الكهربائية', question: 'عدد تأكسد S في H₂SO₄ هو:', options: ['+2', '+4', '+6', '-2'], correct: 2, explanation: '2(+1) + S + 4(-2) = 0 إذن S = +6.' },
+            { category: 'redox', categoryName: '⚡ الأكسدة والكيمياء الكهربائية', question: 'تحدث الاختزال في الخلية الجلفانية عند:', options: ['الأنود', 'الكاثود', 'القنطرة', 'السلك'], correct: 1, explanation: 'الاختزال يحدث دائماً عند الكاثود.' },
+            { category: 'redox', categoryName: '⚡ الأكسدة والكيمياء الكهربائية', question: 'وظيفة القنطرة الملحية:', options: ['توليد التيار', 'منع الأيونات', 'التعادل الكهربائي وتدفق الأيونات', 'زيادة الكتلة'], correct: 2, explanation: 'تحافظ على التعادل الكهربائي بين نصفي الخلية.' }
+        ];
+
+        let state = { mode: 'all', playerName: '', questions: [], index: 0, score: 0, hearts: 3, streak: 0, correct: 0, timer: null, timeLeft: 20, answered: false, sound: true, answers: [] };
+        let synth;
+
+        const show = (id) => ['start-screen','game-screen','result-screen','review-screen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+        const playSound = (t) => {
+            if (!state.sound || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.context.resume();
+                if (t === 'correct') synth.triggerAttackRelease(['C5','E5','G5'], '8n');
+                if (t === 'wrong') synth.triggerAttackRelease(['Eb3','D3'], '8n');
+            } catch {}
+        };
+
+        document.querySelectorAll('.mode-card').forEach(btn => btn.onclick = () => {
+            state.mode = btn.dataset.mode;
+            document.querySelectorAll('.mode-card').forEach(b => b.className = 'mode-card p-3.5 rounded-2xl border-2 border-slate-700 bg-lab-dark/50 font-bold');
+            btn.className = 'mode-card p-3.5 rounded-2xl border-2 border-lab-teal bg-lab-teal/15 font-bold';
+        });
+
+        document.getElementById('sound-toggle').onclick = () => {
+            state.sound = !state.sound;
+            document.getElementById('sound-icon').textContent = state.sound ? '🔊' : '🔇';
+        };
+
+        document.getElementById('start-btn').onclick = () => {
+            state.playerName = document.getElementById('player-name').value.trim();
+            state.questions = state.mode === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.category === state.mode);
+            state.index = 0; state.score = 0; state.hearts = 3; state.streak = 0; state.correct = 0; state.answers = [];
+            show('game-screen');
+            loadQ();
+        };
+
+        function loadQ() {
+            clearInterval(state.timer);
+            state.answered = false; state.timeLeft = 20;
+            const q = state.questions[state.index];
+            document.getElementById('question-counter').textContent = `السؤال ${state.index + 1} / ${state.questions.length}`;
+            document.getElementById('category-label').textContent = q.categoryName;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('score-display').textContent = state.score;
+            document.getElementById('hearts-display').textContent = '❤️'.repeat(state.hearts) + '🖤'.repeat(3 - state.hearts);
+            document.getElementById('explanation-box').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const box = document.getElementById('options-container');
+            box.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'option-btn w-full text-right bg-lab-card border-2 border-slate-700 rounded-2xl p-3.5 font-bold';
+                b.textContent = opt;
+                b.onclick = () => answer(i, b);
+                box.appendChild(b);
+            });
+
+            document.getElementById('timer-text').textContent = state.timeLeft;
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                document.getElementById('timer-text').textContent = state.timeLeft;
+                if (state.timeLeft <= 0) { clearInterval(state.timer); answer(-1, null); }
+            }, 1000);
+        }
+
+        function answer(sel, btn) {
+            if (state.answered) return;
+            state.answered = true; clearInterval(state.timer);
+            const q = state.questions[state.index];
+            const ok = sel === q.correct;
+            state.answers.push({ q, sel, ok });
+            document.querySelectorAll('#options-container button').forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.correct) b.classList.add('border-lab-neon', 'bg-lab-neon/20');
+            });
+            if (ok) {
+                state.correct++; state.streak++;
+                state.score += 100 + state.timeLeft * 5 + (state.streak >= 2 ? 50 : 0);
+                if (btn) btn.classList.add('border-lab-neon', 'bg-lab-neon/20');
+                playSound('correct');
+            } else {
+                state.streak = 0; state.hearts = Math.max(0, state.hearts - 1);
+                if (btn) btn.classList.add('border-lab-danger', 'bg-lab-danger/20');
+                playSound('wrong');
+            }
+            document.getElementById('score-display').textContent = state.score;
+            document.getElementById('hearts-display').textContent = '❤️'.repeat(state.hearts) + '🖤'.repeat(3 - state.hearts);
+            const exp = document.getElementById('explanation-box');
+            exp.className = `rounded-2xl p-4 mb-4 border text-sm ${ok ? 'bg-lab-neon/10 border-lab-neon/50' : 'bg-lab-danger/10 border-lab-danger/50'}`;
+            exp.textContent = (ok ? '✅ إجابة صحيحة: ' : '💡 التفسير: ') + q.explanation;
+            const next = document.getElementById('next-btn');
+            next.textContent = (state.index >= state.questions.length - 1 || state.hearts <= 0) ? 'عرض النتيجة' : 'السؤال التالي ⬅️';
+            next.classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            if (state.index >= state.questions.length - 1 || state.hearts <= 0) return showResult();
+            state.index++; loadQ();
+        };
+
+        function showResult() {
+            show('result-screen');
+            const pct = Math.round((state.correct / state.questions.length) * 100);
+            document.getElementById('final-score').textContent = state.score;
+            document.getElementById('final-percent').textContent = pct + '%';
+            document.getElementById('final-correct').textContent = `${state.correct}/${state.questions.length}`;
+            document.getElementById('result-student-name').textContent = state.playerName ? `أحسنتِ يا ${state.playerName}` : '';
+            document.getElementById('result-title').textContent = pct >= 85 ? 'عبقرية الكيمياء!' : pct >= 60 ? 'باحثة متميزة!' : 'تحتاجين مراجعة بسيطة';
+            document.getElementById('result-message').textContent = 'عمل رائع في تحدي مختبر كيمياء ٣.';
+        }
+
+        document.getElementById('review-btn').onclick = () => {
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            state.answers.forEach((a, i) => {
+                const d = document.createElement('div');
+                d.className = `p-3 rounded-2xl border text-sm ${a.ok ? 'border-lab-neon/40 bg-lab-neon/10' : 'border-lab-danger/40 bg-lab-danger/10'}`;
+                d.innerHTML = `<p class="font-bold mb-1">${i+1}. ${a.q.question}</p><p class="text-xs text-slate-300">الصحيحة: ${a.q.options[a.q.correct]} — ${a.q.explanation}</p>`;
+                list.appendChild(d);
+            });
+            show('review-screen');
+        };
+        document.getElementById('back-to-result-btn').onclick = () => show('result-screen');
+        document.getElementById('restart-btn').onclick = () => show('start-screen');
+    </script>
+</body>
+</html>
